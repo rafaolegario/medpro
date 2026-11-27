@@ -20,6 +20,12 @@ public class TratadorDeErros {
             erros.stream().map(DadosErroValidacao::new).toList());
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> tratarErroDeRegraDeNegocio(
+            IllegalArgumentException exception) {
+        return ResponseEntity.badRequest().body(exception.getMessage());
+    }
+
     private record DadosErroValidacao(String campo, String mensagem) {
         public DadosErroValidacao(org.springframework.validation.FieldError erro) {
             this(erro.getField(), erro.getDefaultMessage());
