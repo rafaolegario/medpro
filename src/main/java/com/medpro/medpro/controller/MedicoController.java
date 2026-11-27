@@ -24,6 +24,7 @@ import com.medpro.medpro.model.dto.DadosListagemMedico;
 import com.medpro.medpro.model.entity.Medico;
 import com.medpro.medpro.repository.MedicoRepository;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
@@ -50,33 +51,30 @@ public class MedicoController {
     // medicoRepository.findAll().stream().map(DadosListagemMedico::new).toList();
     // }
 
-    @SuppressWarnings("null")
     @GetMapping("/{id}")
     public ResponseEntity<DadosDetalhamentoMedico> detalhar(@PathVariable Long id) {
-        var medico = medicoRepository.getReferenceById(id);
+        var medico = medicoRepository.findByIdAndAtivoTrue(id).orElseThrow(EntityNotFoundException::new);
         return ResponseEntity.ok(new DadosDetalhamentoMedico(medico));
     }
 
     @GetMapping
     public ResponseEntity<Page<DadosListagemMedico>> listar(@PageableDefault(size = 10, sort = { "nome" }) Pageable paginacao) {
-        var page = medicoRepository.findAll(paginacao).map(DadosListagemMedico::new);
+        var page = medicoRepository.findAllByAtivoTrue(paginacao).map(DadosListagemMedico::new);
         return ResponseEntity.ok(page);
     }
 
-    @SuppressWarnings("null")
     @PutMapping
     @Transactional
     public ResponseEntity<DadosDetalhamentoMedico> atualizar(@RequestBody @Valid DadosAtualizacaoMedico dados){
-        var medico = medicoRepository.getReferenceById(dados.id());
+        var medico = medicoRepository.findByIdAndAtivoTrue(dados.id()).orElseThrow(EntityNotFoundException::new);
         medico.atualizarInformacoes(dados);
         return ResponseEntity.ok(new DadosDetalhamentoMedico(medico));
     }
 
-    @SuppressWarnings("null")
     @DeleteMapping("/{id}")
     @Transactional
     public ResponseEntity <Void> excluir(@PathVariable Long id) {
-        var medico = medicoRepository.getReferenceById(id);
+        var medico = medicoRepository.findByIdAndAtivoTrue(id).orElseThrow(EntityNotFoundException::new);
         medico.excluir();
         return ResponseEntity.noContent().build();
     }

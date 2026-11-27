@@ -9,7 +9,7 @@ public record DadosEndereco(
     @NotBlank String bairro,
     @NotBlank @Pattern(regexp = "\\d{5}-\\d{3}") String cep,
     @NotBlank String cidade,
-    @NotBlank String estado,
+    @NotBlank @Pattern(regexp = "[A-Z]{2}") String estado,
     String complemento
 ) {
     

@@ -17,47 +17,56 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.medpro.medpro.model.dto.DadosAtualizacaoPaciente;
 import com.medpro.medpro.model.dto.DadosCadastroPaciente;
+import com.medpro.medpro.model.dto.DadosDetalhamentoPaciente;
 import com.medpro.medpro.model.dto.DadosListagemPaciente;
+import com.medpro.medpro.model.entity.Paciente;
 import com.medpro.medpro.repository.PacienteRepository;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
-@RestController 
+@RestController
 @RequestMapping ("pacientes")
 public class PacienteController {
 
-    @Autowired 
+    @Autowired
     private PacienteRepository pacienteRepository;
 
     @PostMapping
-    @Transactional 
-    public ResponseEntity<DadosCadastroPaciente> cadastrar(@RequestBody @Valid DadosCadastroPaciente dados,
+    @Transactional
+    public ResponseEntity<DadosDetalhamentoPaciente> cadastrar(@RequestBody @Valid DadosCadastroPaciente dados,
             UriComponentsBuilder uriBuilder) {
-        System.out.println(dados);
-        return ResponseEntity.ok(dados);
+        var paciente = new Paciente(dados);
+        pacienteRepository.save(paciente);
+        var uri = uriBuilder.path("/pacientes/{id}").buildAndExpand(paciente.getId()).toUri();
+        return ResponseEntity.created(uri).body(new DadosDetalhamentoPaciente(paciente));
     }
 
-    @GetMapping 
+    @GetMapping("/{id}")
+    public ResponseEntity<DadosDetalhamentoPaciente> detalhar(@PathVariable Long id) {
+        var paciente = pacienteRepository.findByIdAndAtivoTrue(id).orElseThrow(EntityNotFoundException::new);
+        return ResponseEntity.ok(new DadosDetalhamentoPaciente(paciente));
+    }
+
+    @GetMapping
     public ResponseEntity<Page<DadosListagemPaciente>> listar(@PageableDefault(size = 10, sort = { "nome" }) Pageable paginacao){
-        var page = pacienteRepository.findAll(paginacao).map(DadosListagemPaciente::new);
+        var page = pacienteRepository.findAllByAtivoTrue(paginacao).map(DadosListagemPaciente::new);
         return ResponseEntity.ok(page);
     }
 
-    @SuppressWarnings("null")
-    @PutMapping 
+    @PutMapping
     @Transactional
-    public ResponseEntity<DadosAtualizacaoPaciente> atualizar(@RequestBody @Valid DadosAtualizacaoPaciente dados){
-        var paciente = pacienteRepository.getReferenceById(dados.id());
+    public ResponseEntity<DadosDetalhamentoPaciente> atualizar(@RequestBody @Valid DadosAtualizacaoPaciente dados){
+        var paciente = pacienteRepository.findByIdAndAtivoTrue(dados.id()).orElseThrow(EntityNotFoundException::new);
         paciente.atualizarInformacoes(dados);
-        return ResponseEntity.ok(dados);
+        return ResponseEntity.ok(new DadosDetalhamentoPaciente(paciente));
     }
 
-    @SuppressWarnings("null")
-    @DeleteMapping 
-    @Transactional 
+    @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> excluir(@PathVariable Long id){
-        var paciente = pacienteRepository.getReferenceById(id);
+        var paciente = pacienteRepository.findByIdAndAtivoTrue(id).orElseThrow(EntityNotFoundException::new);
         paciente.excluir();
         return ResponseEntity.noContent().build();
     }

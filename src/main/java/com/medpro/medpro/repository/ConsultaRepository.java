@@ -9,12 +9,12 @@ import com.medpro.medpro.model.entity.Consulta;
 
 public interface ConsultaRepository extends JpaRepository<Consulta, Long> {
 
-    boolean existsByPacienteIdAndDataHoraBetween(
+    boolean existsByPacienteIdAndDataHoraBetweenAndCanceladaFalse(
             Long pacienteId,
             LocalDateTime inicio,
             LocalDateTime fim);
 
-    List<Consulta> findAllByMedicoIdAndDataHoraBetween(
+    List<Consulta> findAllByMedicoIdAndDataHoraBetweenAndCanceladaFalse(
             Long medicoId,
             LocalDateTime inicio,
             LocalDateTime fim);

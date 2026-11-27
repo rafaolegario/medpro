@@ -49,7 +49,7 @@ public class ConsultaService {
         var inicioDia = dataHora.toLocalDate().atStartOfDay();
         var fimDia = inicioDia.plusDays(1).minusNanos(1);
 
-        if (consultaRepository.existsByPacienteIdAndDataHoraBetween(
+        if (consultaRepository.existsByPacienteIdAndDataHoraBetweenAndCanceladaFalse(
                 paciente.getId(), inicioDia, fimDia)) {
             throw new IllegalArgumentException(
                     "Paciente já possui uma consulta agendada nesse dia");
@@ -132,7 +132,7 @@ public class ConsultaService {
         var inicioBusca = dataHora.minusHours(DURACAO_CONSULTA_HORAS);
         var fimBusca = dataHora.plusHours(DURACAO_CONSULTA_HORAS);
 
-        var consultas = consultaRepository.findAllByMedicoIdAndDataHoraBetween(
+        var consultas = consultaRepository.findAllByMedicoIdAndDataHoraBetweenAndCanceladaFalse(
                 medico.getId(), inicioBusca, fimBusca);
 
         var fimNovaConsulta = dataHora.plusHours(DURACAO_CONSULTA_HORAS);

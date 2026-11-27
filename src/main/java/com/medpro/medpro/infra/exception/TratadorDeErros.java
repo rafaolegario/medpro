@@ -8,10 +8,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
+import jakarta.persistence.EntityNotFoundException;
 
-@RestControllerAdvice 
+
+@RestControllerAdvice
 public class TratadorDeErros {
-    
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<Void> tratarErroNaoEncontrado() {
+        return ResponseEntity.notFound().build();
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<List<DadosErroValidacao>> tratarErro404(
         MethodArgumentNotValidException e) {
