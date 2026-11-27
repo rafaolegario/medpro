@@ -1,0 +1,29 @@
+package com.medpro.medpro.infra.exception;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import org.springframework.web.bind.MethodArgumentNotValidException;
+
+
+@RestControllerAdvice 
+public class TratadorDeErros {
+    
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<List<DadosErroValidacao>> tratarErro404(
+        MethodArgumentNotValidException e) {
+        var erros = e.getFieldErrors();
+        return ResponseEntity.badRequest().body(
+            erros.stream().map(DadosErroValidacao::new).toList());
+    }
+
+    private record DadosErroValidacao(String campo, String mensagem) {
+        public DadosErroValidacao(org.springframework.validation.FieldError erro) {
+            this(erro.getField(), erro.getDefaultMessage());
+        }
+    }
+}
+
