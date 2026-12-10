@@ -2,6 +2,7 @@ package com.medpro.medpro.model.dto;
 
 import java.time.LocalDateTime;
 
+import com.medpro.medpro.enums.MotivoCancelamento;
 import com.medpro.medpro.model.entity.Consulta;
 
 public record DadosDetalhamentoConsulta(
@@ -10,7 +11,9 @@ public record DadosDetalhamentoConsulta(
         String paciente,
         Long medicoId,
         String medico,
-        LocalDateTime dataHora) {
+        LocalDateTime dataHora,
+        boolean cancelada,
+        MotivoCancelamento motivoCancelamento) {
 
     public DadosDetalhamentoConsulta(Consulta consulta) {
         this(
@@ -19,6 +22,8 @@ public record DadosDetalhamentoConsulta(
                 consulta.getPaciente().getNome(),
                 consulta.getMedico().getId(),
                 consulta.getMedico().getNome(),
-                consulta.getDataHora());
+                consulta.getDataHora(),
+                consulta.isCancelada(),
+                consulta.getMotivoCancelamento());
     }
 }
